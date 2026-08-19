@@ -1,0 +1,42 @@
+name: Build and Test
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+jobs:
+  build-and-test:
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install Conan
+        run: pip install conan
+
+      - name: Configure Conan profile
+        run: conan profile detect --force
+
+      - name: Add GitHub Packages remote for test-conan-lib-a
+        run: |
+          conan remote add github https://conan.pkg.github.com/daantimmer --index 0
+          conan remote login github ${{ github.actor }} --password ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and test
+        run: conan create . --build=missing
+
