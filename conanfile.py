@@ -16,9 +16,9 @@ class ConanLibraryBConan(ConanFile):
     exports_sources = "CMakeLists.txt", "src/*", "include/*"
 
     def set_version(self):
-        version = os.environ.get("CONAN_PACKAGE_VERSION") or os.environ.get("CONAN_VERSION")
-        if version:
-            self.version = version.lstrip("v")
+        tag = os.environ.get("CONAN_VERSION")
+        if tag:
+            self.version = tag.lstrip("v")
         else:
             self.version = "0.1.0"
 
