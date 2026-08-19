@@ -1,0 +1,42 @@
+name: Publish PR Package
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  publish-pr:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+      packages: write
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install Conan
+        run: pip install conan
+
+      - name: Configure Conan profile
+        run: conan profile detect --force
+
+      - name: Add GitHub Packages remote
+        run: |
+          conan remote add github https://conan.pkg.github.com/daantimmer --index 0
+          conan remote login github ${{ github.actor }} --password ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create Conan package (without tests)
+        run: conan create . --build=missing -c tools.build:skip_test=True
+        env:
+          CONAN_PACKAGE_VERSION: 0.0.0-pr.${{ github.event.pull_request.number }}
+
+      - name: Upload to GitHub Packages
+        run: |
+          conan upload "conan-library-b/0.0.0-pr.${{ github.event.pull_request.number }}" --remote github --confirm

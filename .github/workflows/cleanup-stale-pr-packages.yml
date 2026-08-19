@@ -1,0 +1,79 @@
+name: Cleanup Stale PR Packages
+
+on:
+  schedule:
+    - cron: "0 3 * * 0" # Weekly on Sunday at 03:00 UTC
+  workflow_dispatch:
+
+jobs:
+  cleanup-stale:
+    permissions:
+      contents: read
+      packages: write
+      pull-requests: read
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Delete stale PR package versions
+        uses: actions/github-script@v7
+        with:
+          script: |
+            // List all package versions
+            const allVersions = await github.paginate(
+              github.rest.packages.getAllPackageVersionsForPackageOwnedByOrg,
+              {
+                package_type: "conan",
+                package_name: "conan-library-b",
+                org: context.repo.owner,
+              }
+            ).catch(() => null) ?? await github.paginate(
+              github.rest.packages.getAllPackageVersionsForPackageOwnedByAuthenticatedUser,
+              {
+                package_type: "conan",
+                package_name: "conan-library-b",
+              }
+            ).catch(() => []);
+
+            // Keep only PR pre-release versions
+            const prVersionPattern = /^0\.0\.0-pr\.(\d+)$/;
+            const prVersions = allVersions.filter(v => prVersionPattern.test(v.name));
+
+            if (prVersions.length === 0) {
+              console.log("No PR package versions found.");
+              return;
+            }
+
+            for (const version of prVersions) {
+              const match = version.name.match(prVersionPattern);
+              const prNumber = parseInt(match[1], 10);
+
+              // Check if the PR is still open
+              const pr = await github.rest.pulls.get({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: prNumber,
+              }).catch(() => null);
+
+              if (pr && pr.data.state === "open") {
+                console.log(`PR #${prNumber} is still open, skipping ${version.name}`);
+                continue;
+              }
+
+              console.log(`PR #${prNumber} is closed/missing — deleting ${version.name} (id: ${version.id})`);
+
+              await github.rest.packages.deletePackageVersionForOrg({
+                package_type: "conan",
+                package_name: "conan-library-b",
+                org: context.repo.owner,
+                package_version_id: version.id,
+              }).catch(() =>
+                github.rest.packages.deletePackageVersionForAuthenticatedUser({
+                  package_type: "conan",
+                  package_name: "conan-library-b",
+                  package_version_id: version.id,
+                })
+              );
+
+              console.log(`Deleted ${version.name}`);
+            }
