@@ -1,0 +1,7 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(nlohmann_json REQUIRED)
+find_dependency(conan-library-a REQUIRED)
+
+include("${CMAKE_CURRENT_LIST_DIR}/conan-library-b-targets.cmake")
