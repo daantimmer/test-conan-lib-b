@@ -18,6 +18,8 @@ add_library(conan-library-b
     src/conan-library-b/library.cpp
 )
 
+add_library(conan-library-b::conan-library-b ALIAS conan-library-b)
+
 target_include_directories(conan-library-b
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -37,8 +39,10 @@ set_target_properties(conan-library-b PROPERTIES
 )
 
 include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
 
 install(TARGETS conan-library-b
+    EXPORT conan-library-b-targets
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
@@ -46,6 +50,30 @@ install(TARGETS conan-library-b
 
 install(DIRECTORY include/
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+)
+
+install(EXPORT conan-library-b-targets
+    FILE conan-library-b-targets.cmake
+    NAMESPACE conan-library-b::
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/conan-library-b
+)
+
+configure_package_config_file(
+    ${CMAKE_CURRENT_SOURCE_DIR}/cmake/conan-library-b-config.cmake.in
+    ${CMAKE_CURRENT_BINARY_DIR}/conan-library-b-config.cmake
+    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/conan-library-b
+)
+
+write_basic_package_version_file(
+    ${CMAKE_CURRENT_BINARY_DIR}/conan-library-b-config-version.cmake
+    VERSION ${PROJECT_VERSION}
+    COMPATIBILITY SameMajorVersion
+)
+
+install(FILES
+    ${CMAKE_CURRENT_BINARY_DIR}/conan-library-b-config.cmake
+    ${CMAKE_CURRENT_BINARY_DIR}/conan-library-b-config-version.cmake
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/conan-library-b
 )
 
 if(BUILD_TESTING)

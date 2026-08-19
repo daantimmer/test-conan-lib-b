@@ -47,18 +47,11 @@ jobs:
       - name: Detect Conan profile
         run: conan profile detect --force
 
-      - name: Checkout conan-library-a
-        uses: actions/checkout@v4
-        with:
-          repository: daantimmer/test-conan-lib-a
-          ref: copilot/create-simple-cmake-project
-          path: test-conan-lib-a
-
       - name: Create conan-library-a package
         env:
           CC: ${{ matrix.cc }}
           CXX: ${{ matrix.cxx }}
-        run: conan create test-conan-lib-a --build=missing -s build_type=Release -c tools.build:skip_test=True
+        run: conan create recipes/conan-library-a --build=missing -s build_type=Release -c tools.build:skip_test=True
 
       - name: Install dependencies and build
         env:

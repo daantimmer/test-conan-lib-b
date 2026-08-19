@@ -13,7 +13,7 @@ class ConanLibraryBConan(ConanFile):
     options = {"shared": [True, False], "fPIC": [True, False]}
     default_options = {"shared": False, "fPIC": True}
 
-    exports_sources = "CMakeLists.txt", "src/*", "include/*"
+    exports_sources = "CMakeLists.txt", "src/*", "include/*", "cmake/*"
 
     def set_version(self):
         tag = os.environ.get("CONAN_VERSION")
@@ -59,3 +59,6 @@ class ConanLibraryBConan(ConanFile):
 
     def package_info(self):
         self.cpp_info.libs = ["conan-library-b"]
+        self.cpp_info.set_property("cmake_find_mode", "both")
+        self.cpp_info.set_property("cmake_file_name", "conan-library-b")
+        self.cpp_info.set_property("cmake_target_name", "conan-library-b::conan-library-b")
