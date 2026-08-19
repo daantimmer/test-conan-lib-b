@@ -12,6 +12,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 option(BUILD_TESTING "Build tests" OFF)
 
 find_package(nlohmann_json REQUIRED)
+find_package(conan-library-a REQUIRED)
 
 add_library(conan-library-b
     src/conan-library-b/library.cpp
@@ -26,6 +27,7 @@ target_include_directories(conan-library-b
 target_link_libraries(conan-library-b
     PUBLIC
         nlohmann_json::nlohmann_json
+        conan-library-a::conan-library-a
 )
 
 set_target_properties(conan-library-b PROPERTIES

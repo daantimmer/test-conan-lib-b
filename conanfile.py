@@ -24,6 +24,7 @@ class ConanLibraryBConan(ConanFile):
 
     def requirements(self):
         self.requires("nlohmann_json/3.11.3")
+        self.requires("conan-library-a/0.1.0")
 
     def build_requirements(self):
         if not self.conf.get("tools.build:skip_test", default=False):
